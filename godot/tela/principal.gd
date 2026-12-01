@@ -3,7 +3,7 @@ extends Control
 
 const CONFIG := "user://config.json"
 const PARTIDA := "user://partida.json"
-const VERSAO := "0.9"
+const VERSAO := "0.9.1"
 
 var campanha: CampanhaC
 var jogo: JogoC
@@ -101,6 +101,15 @@ func _ready() -> void:
 	add_child(_tela)
 	_novo_jogo_de_fundo()
 	mostrar_inicio()
+	_avisar_pagina_pronta()
+
+## no navegador, tira a tela de carregamento só quando o menu já está desenhado
+func _avisar_pagina_pronta() -> void:
+	if not OS.has_feature("web"):
+		return
+	await get_tree().process_frame
+	await get_tree().process_frame
+	JavaScriptBridge.eval("window.frontlinePronto && window.frontlinePronto()", true)
 
 func _ler_config() -> void:
 	if FileAccess.file_exists(CONFIG):
